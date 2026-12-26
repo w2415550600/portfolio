@@ -42,6 +42,83 @@
   will-change: transform;
 }
 
+.ring-carousel .rc-load-progress {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 43%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(26px, 4vw, 48px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-main, #222);
+  pointer-events: none;
+}
+
+.ring-carousel.rc-intro {
+  cursor: default;
+}
+
+.ring-carousel.rc-intro .rc-ring,
+.ring-carousel.rc-intro .rc-center-preview,
+.ring-carousel.rc-intro .rc-info-panel {
+  visibility: hidden;
+}
+
+/* 中央预览浮在圆环上方，鼠标仍能命中圆环卡片。 */
+.ring-carousel .rc-center-preview {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 43%;
+  width: clamp(144px, 24vw, 300px);
+  height: clamp(100px, 17vw, 210px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.ring-carousel .rc-center-preview img,
+.ring-carousel.has-center-preview .rc-fly-card-inner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ring-carousel.preview-expanded .rc-center-preview {
+  visibility: hidden;
+}
+
+.ring-carousel.has-center-preview .rc-fly-card-inner {
+  background: transparent;
+}
+
+.ring-carousel.has-center-preview .rc-card:hover .rc-card-inner {
+  transform: translateY(-12px);
+}
+
+@media (max-width: 768px) {
+  .ring-carousel.has-center-preview .rc-detail-info-inner {
+    max-width: calc(100% - 20px);
+  }
+
+  .ring-carousel.has-center-preview .rc-detail-index {
+    margin-bottom: 6px;
+  }
+
+  .ring-carousel.has-center-preview .rc-detail-title {
+    margin-bottom: 8px;
+  }
+
+  .ring-carousel.has-center-preview .rc-bottom-pager {
+    bottom: 20px;
+    gap: 10px;
+    white-space: nowrap;
+  }
+}
+
 /* ========== 卡片 ========== */
 .ring-carousel .rc-card {
   position: absolute;
@@ -57,7 +134,7 @@
 .ring-carousel .rc-card-inner {
   width: 100%;
   height: 100%;
-  background: #f0f0f0;
+  background: var(--surface-muted, #f0f0f0);
   border: none;
   overflow: hidden;
   position: relative;
@@ -75,29 +152,8 @@
   object-fit: cover;
   display: block;
   opacity: 0;
-  transition: opacity 0.5s ease;
 }
 .ring-carousel .rc-card-inner img.loaded { opacity: 1; }
-
-/* 角标样式 - 格式"01 02 03"，字号10px */
-.ring-carousel .cw-badge {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  font-size: 10px;
-  font-family: 'SF Mono', 'Fira Code', monospace;
-  color: rgba(255, 255, 255, 0.8);
-  background: rgba(0, 0, 0, 0.4);
-  padding: 2px 5px;
-  border-radius: 3px;
-  line-height: 1;
-  pointer-events: none;
-  z-index: 2;
-  letter-spacing: 1px;
-}
-.ring-carousel .cw-badge-char {
-  display: inline-block;
-}
 
 .ring-carousel .rc-card-title {
   position: absolute;
@@ -105,8 +161,8 @@
   padding: 6px 8px;
   font-size: 9px;
   font-weight: 500;
-  color: #333;
-  background: rgba(255,255,255,0.9);
+  color: var(--text-main, #333);
+  background: var(--surface-raised, #fff);
   opacity: 0;
   transform: translateY(4px);
   transition: opacity 0.3s, transform 0.3s;
@@ -120,10 +176,6 @@
 .ring-carousel .rc-card.active .rc-card-title {
   opacity: 1;
   transform: translateY(0);
-}
-
-.ring-carousel .rc-card.active .rc-card-inner {
-  box-shadow: 0 0 0 2px var(--rc-accent, #4a90d9);
 }
 
 /* 详情模式下，圆环中被选中的卡片隐藏 */
@@ -147,7 +199,7 @@
 .ring-carousel .rc-active-title {
   font-size: 18px;
   font-weight: 600;
-  color: #222;
+  color: var(--text-main, #222);
   opacity: 0;
   transform: translateY(8px);
   transition: opacity 0.4s, transform 0.4s;
@@ -159,7 +211,7 @@
 
 .ring-carousel .rc-active-index {
   font-size: 11px;
-  color: #999;
+  color: var(--text-gray, #999);
   margin-top: 4px;
   letter-spacing: 1px;
 }
@@ -181,7 +233,7 @@
   cursor: default;
 }
 .ring-carousel .rc-detail-overlay.active {
-  background: #F5F5F5;
+  background: var(--primary-bg, #f5f5f5);
   pointer-events: all;
 }
 
@@ -201,7 +253,7 @@
 .ring-carousel .rc-fly-card-inner {
   width: 100%;
   height: 100%;
-  background: #F5F5F5;
+  background: var(--primary-bg, #f5f5f5);
   overflow: hidden;
   border: none;
   border-radius: 0;
@@ -244,14 +296,14 @@
 .ring-carousel .rc-detail-title {
   font-size: 28px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--text-main, #1a1a2e);
   line-height: 1.3;
   margin-bottom: 16px;
 }
 
 .ring-carousel .rc-detail-desc {
   font-size: 14px;
-  color: #666;
+  color: var(--text-secondary, #666);
   line-height: 1.8;
   margin-bottom: 0;
 }
@@ -279,14 +331,14 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid #ddd;
-  background: #fff;
+  border: 1px solid var(--line, #ddd);
+  background: var(--surface-raised, #fff);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 16px;
-  color: #666;
+  color: var(--text-secondary, #666);
   transition: all 0.25s ease;
 }
 .ring-carousel .rc-pager-btn:hover {
@@ -297,7 +349,7 @@
 
 .ring-carousel .rc-pager-indicator {
   font-size: 13px;
-  color: #999;
+  color: var(--text-gray, #999);
   letter-spacing: 1px;
   font-variant-numeric: tabular-nums;
 }
@@ -305,18 +357,18 @@
 .ring-carousel .rc-pager-close {
   margin-left: auto;
   font-size: 12px;
-  color: #bbb;
+  color: var(--text-secondary, #bbb);
   cursor: pointer;
   padding: 8px 16px;
-  border: 1px solid #eee;
+  border: 1px solid var(--line, #eee);
   border-radius: 20px;
-  background: #fff;
+  background: var(--surface-raised, #fff);
   transition: all 0.25s ease;
   letter-spacing: 0.5px;
 }
 .ring-carousel .rc-pager-close:hover {
-  border-color: #999;
-  color: #666;
+  border-color: var(--text-gray, #999);
+  color: var(--text-secondary, #666);
 }
 
 /* ========== 响应式 ========== */
@@ -328,4 +380,39 @@
   .ring-carousel .rc-detail-info-inner { max-width: 220px; }
   .ring-carousel .rc-detail-title { font-size: 22px; }
   .ring-carousel .rc-detail-desc { font-size: 12px; }
+}
+
+/* 圆环态和详情态的翻页控件共享同一条底线。 */
+.ring-carousel.has-center-preview .rc-info-panel {
+  width: min(320px, 100%);
+  box-sizing: border-box;
+  min-height: 40px;
+  padding-inline: 60px;
+}
+
+.ring-carousel.has-center-preview .rc-active-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ring-carousel.has-center-preview .rc-info-panel .rc-pager-btn {
+  position: absolute;
+  bottom: 0;
+  pointer-events: auto;
+}
+
+.ring-carousel.detail-mode .rc-info-panel {
+  visibility: hidden;
+}
+
+.ring-carousel .rc-ring-prev { left: 0; }
+.ring-carousel .rc-ring-next { right: 0; }
+
+@media (max-width: 760px) {
+  .ring-carousel.has-center-preview .rc-detail-info {
+    right: 20px;
+    bottom: 64px;
+    overflow: auto;
+  }
 }

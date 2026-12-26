@@ -2,41 +2,47 @@
 <html lang="zh-CN">
 
 <head>
+  <script src="./language.js"></script>
+  <script src="./site-settings.js?v=2"></script>
+  <script src="./detail-render.js?v=2"></script>
+  <link rel="stylesheet" href="./language.css">
+  <script src="./theme.js?v=3"></script>
+  <script src="./mobile-nav.js?v=2" defer></script>
   <link rel="icon" href="/logo/wjylogo.ico" type="image/x-icon">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Work Detail - Jianyu Wang</title>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=16">
   <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
   <style>
     /* 详情页加载状态 */
     .detail-loading {
       text-align: center;
       padding: 120px 0;
-      color: #999;
+      color: var(--text-gray);
       font-size: 16px;
     }
     .detail-not-found {
       text-align: center;
       padding: 120px 0;
-      color: #666;
+      color: var(--text-secondary);
       font-size: 18px;
     }
     .detail-not-found a {
-      color: #000;
+      color: var(--text-main);
       text-decoration: underline;
     }
     .back-link {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      color: #666;
+      color: var(--text-secondary);
       text-decoration: none;
       font-size: 14px;
       transition: color 0.2s;
     }
     .back-link:hover {
-      color: #000;
+      color: var(--text-main);
     }
   </style>
 </head>
@@ -104,87 +110,29 @@
     // 从URL获取作品ID：detail.html?id=xxx
     const params = new URLSearchParams(window.location.search);
     const workId = params.get('id');
+    const { translate } = window.portfolioLanguage;
 
     if (!workId) {
       document.getElementById('detail-content').innerHTML =
-        '<div class="detail-not-found">未指定作品ID，<a href="work.html">返回作品列表</a></div>';
+        `<div class="detail-not-found">${translate('未指定作品ID，')}<a href="work.html">${translate('返回作品列表')}</a></div>`;
       return;
     }
 
     try {
-      const res = await fetch('./data/works.json');
+      const res = await window.portfolioData('works');
       const works = await res.json();
       const work = works.find(w => w.id === workId);
 
       if (!work) {
         document.getElementById('detail-content').innerHTML =
-          '<div class="detail-not-found">作品不存在，<a href="work.html">返回作品列表</a></div>';
+          `<div class="detail-not-found">${translate('作品不存在，')}<a href="work.html">${translate('返回作品列表')}</a></div>`;
         return;
       }
 
       // 更新页面标题
-      document.title = (work.title || 'Work Detail') + ' - Jianyu Wang';
+      document.title = translate(work.title || 'Work Detail') + ' - Jianyu Wang';
 
-      const detail = work.detail || {};
-      const content = detail.content || [];
-
-      // 构建详情页HTML
-      let html = '';
-
-      // Basic Information
-      html += `
-        <section class="basic-information">
-          <div class="basic-info-divider"></div>
-          <div class="basic-info-content">
-            <div class="basic-info-left">
-              <span class="info-label">${detail.category || 'Creative'}</span>&nbsp;&nbsp;&nbsp;<span class="info-value">${detail.date || ''}</span>
-            </div>
-            <div class="basic-info-right">
-              <div class="info-introduce">
-                <h2 class="introduce-title">${work.title || ''}</h2>
-                ${detail.intro ? `<p class="introduce-desc">${detail.intro}</p>` : ''}
-              </div>
-              ${detail.role ? `
-              <div class="info-role">
-                <h3 class="role-title">Role</h3>
-                <p class="role-desc">${detail.role}</p>
-              </div>` : ''}
-            </div>
-          </div>
-        </section>`;
-
-      // Work Detail Content
-      if (content.length > 0) {
-        html += '<section class="work-detail">';
-        content.forEach(item => {
-          if (item.type === 'video') {
-            html += `
-              <div class="detail-img-wrapper">
-                <video src="${item.src}" controls playsinline style="width:100%;"></video>
-              </div>`;
-          } else {
-            html += `
-              <div class="detail-img-wrapper">
-                <img src="${item.src}" alt="${work.title || ''}">
-              </div>`;
-          }
-        });
-        html += '</section>';
-      } else {
-        // 无详情内容时显示封面
-        if (work.cover) {
-          html += `
-            <section class="work-detail">
-              <div class="detail-img-wrapper">
-                ${work.coverType === 'video'
-                  ? `<video src="${work.cover}" muted playsinline style="width:100%;"></video>`
-                  : `<img src="${work.cover}" alt="${work.title || ''}">`}
-              </div>
-            </section>`;
-        }
-      }
-
-      document.getElementById('detail-content').innerHTML = html;
+      document.getElementById('detail-content').innerHTML = window.renderWork(work, translate);
 
       // 触发GSAP动画
       if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
@@ -204,11 +152,11 @@
     } catch (e) {
       console.error('加载作品详情失败:', e);
       document.getElementById('detail-content').innerHTML =
-        '<div class="detail-not-found">加载失败，<a href="work.html">返回作品列表</a></div>';
+        `<div class="detail-not-found">${translate('加载失败，')}<a href="work.html">${translate('返回作品列表')}</a></div>`;
     }
   })();
   </script>
-  <script src="./main.js"></script>
+  <script src="./main.js?v=2"></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 

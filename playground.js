@@ -1,5 +1,5 @@
 // Playground — 使用 3D环形卡片组件 (RingCarousel)
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   try {
   // 安全措施：确保ScrollTrigger已注册
   if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
@@ -39,30 +39,69 @@ document.addEventListener('DOMContentLoaded', () => {
     '云网格可视化，数据网络拓扑的视觉表达与交互探索。',
   ];
 
-  // 生成40张卡片数据：16张图片循环
-  const cardData = [];
-  for (let i = 0; i < 40; i++) {
-    const idx = i % 16;
-    cardData.push({
-      title: titles[idx],
-      image: cwImages[idx],
-      desc: descriptions[idx],
-    });
+  // 与下方作品网格共享顺序。旧图的介绍跟随文件，不跟随位置。
+  const { translate } = window.portfolioLanguage;
+  const items = await window.sandboxItems.catch(() => cwImages.map(src => ({src})));
+  if (!items.length) {
+    document.getElementById('ring-container').hidden = true;
+    return;
   }
+  const cardData = Array.from({length: Math.max(40, items.length)}, (_, i) => {
+    const item = items[i % items.length];
+    const idx = cwImages.indexOf(item.src);
+    return {
+      title: translate(titles[idx] || item.alt || ''),
+      image: item.src,
+      desc: translate(descriptions[idx] || ''),
+    };
+  });
 
   // 移动端缩小参数
   const isMobile = window.innerWidth <= 768;
+  const ringContainer = document.getElementById('ring-container');
+  const description = document.querySelector('.pg-desc');
+  const hero = document.querySelector('.playground-hero');
+  const minimumGap = 32;
+  const maximumGap = 42;
+  const pagerSpace = 56 + 32;
+  const viewportInset = 12;
+  const fitRing = () => {
+    const top = ringContainer.getBoundingClientRect().top + window.scrollY;
+    let descriptionBottom = description.offsetHeight;
+    for (let element = description; element; element = element.offsetParent) {
+      descriptionBottom += element.offsetTop;
+    }
+    ringContainer.style.setProperty('--sandbox-scene-scale', 1);
+    const bounds = carousel.getRingBounds();
+    const available = window.innerHeight - descriptionBottom - minimumGap - pagerSpace - viewportInset;
+    const widthScale = Math.min(1, (ringContainer.clientWidth - 16) / bounds.width);
+    const scale = Math.min(widthScale, Math.max(0.7, available / bounds.height));
+    const extraGap = Math.min(maximumGap - minimumGap, Math.max(0, available - bounds.height * scale));
+    const ringTop = descriptionBottom - top + minimumGap + extraGap;
+    const sceneTop = ringTop - bounds.top * scale;
+
+    ringContainer.style.setProperty('--sandbox-ring-height', ringTop + bounds.height * scale + pagerSpace + 'px');
+    ringContainer.style.setProperty('--sandbox-detail-height', Math.max(196, window.innerHeight - Math.max(0, top) - viewportInset) + 'px');
+    ringContainer.style.setProperty('--sandbox-scene-top', sceneTop + 'px');
+    ringContainer.style.setProperty('--sandbox-scene-scale', scale);
+  };
+
   const carousel = new RingCarousel('#ring-container', {
     data: cardData,
+    centerPreview: true,
     radius: isMobile ? 200 : 445,
     speed: 0.40,
     tilt: isMobile ? 30 : 22,
     cardRotate: 90,
     autoSpeed: 0.08,
-    cardWidth: isMobile ? 64 : 120,
-    cardHeight: isMobile ? 86 : 160,
+    cardWidth: (isMobile ? 44.8 : 84) * 1.06,
+    cardHeight: (isMobile ? 60.2 : 112) * 1.06,
     accent: '#4a90d9',
   });
+
+  fitRing();
+  window.addEventListener('resize', fitRing);
+  new ResizeObserver(fitRing).observe(hero);
 
   // ========================================
   // 角标打乱解码动画
@@ -113,30 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 1. RingCarousel内的角标：滚动到ring-container区域时触发
-  //    出场动画4秒+滚动到可视区域时才播放
-  const ringContainer = document.getElementById('ring-container');
-  if (ringContainer) {
-    const ringObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          ringObserver.disconnect();
-          // 等出场动画完成后触发
-          const minDelay = Math.max(0, 4200 - performance.now());
-          setTimeout(() => {
-            const ringBadges = document.querySelectorAll('.rc-card .cw-badge[data-badge]');
-            console.log('[Badge] RingCarousel角标数量:', ringBadges.length);
-            ringBadges.forEach((badge, i) => {
-              setTimeout(() => scrambleSingleBadge(badge), i * 30);
-            });
-          }, minDelay);
-        }
-      });
-    }, { threshold: 0.1 });
-    ringObserver.observe(ringContainer);
-  }
-
-  // 2. Sandbox-grid角标：滚动到视口时按行触发
+  // Sandbox-grid角标：滚动到视口时按行触发
   //    sandbox数据是异步fetch加载的，需等DOM就绪后再绑定IntersectionObserver
   function setupGridBadgeScrollTrigger() {
     const sandboxGrid = document.getElementById('sandbox-grid');

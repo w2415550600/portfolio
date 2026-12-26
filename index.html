@@ -2,16 +2,54 @@
 <html lang="zh-CN">
 
 <head>
+  <script src="./language.js"></script>
+  <script src="./site-settings.js?v=2"></script>
+  <link rel="stylesheet" href="./language.css">
+  <script src="./theme.js?v=3"></script>
+  <script src="./mobile-nav.js?v=2" defer></script>
   <link rel="icon" href="/logo/wjylogo.ico" type="image/x-icon">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Work</title>
-  <link rel="preload" href="./style.css" as="style">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="preload" href="./style.css?v=15" as="style">
+  <link rel="stylesheet" href="./style.css?v=15">
   <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
 </head>
 
 <body class="page-work">
+  <!-- 仅首次进入首页时挂载遮罩，回访时首帧就显示内容。 -->
+  <template id="loading-template">
+    <div id="preloader" aria-hidden="true">
+      <div class="preloader-inner">
+        <div class="preloader-label">Loading</div>
+        <div class="preloader-count"><span id="preloader-num">0</span><span class="preloader-pct">%</span></div>
+      </div>
+      <div class="preloader-track"><div class="preloader-fill" id="preloader-fill"></div></div>
+    </div>
+  </template>
+  <script>
+    (() => {
+      const key = 'portfolio:home-revealed';
+      const template = document.getElementById('loading-template');
+      try {
+        if (sessionStorage.getItem(key)) return;
+      } catch { /* 禁用浏览器存储时仍允许正常进入首页 */ }
+      document.body.classList.add('is-preloading');
+      template.replaceWith(template.content);
+      // 脚本或外部资源迟迟未就绪时，也不能一直挡住首页。
+      const fallback = setTimeout(() => {
+        document.body.classList.remove('is-preloading');
+        document.getElementById('preloader')?.remove();
+        window.__lenis?.start();
+        window.__initWorkEntrance?.();
+      }, 10000);
+      document.addEventListener('home-loader-started', () => clearTimeout(fallback), { once: true });
+      document.addEventListener('home-revealed', () => {
+        try { sessionStorage.setItem(key, '1'); } catch {}
+      }, { once: true });
+    })();
+  </script>
+
   <nav class="nav container">
     <a href="work.html" class="logo">Jianyu Wang</a>
     <div class="nav-links">
@@ -113,61 +151,8 @@
   <script src="./lib/vendor/gsap.min.js" defer></script>
   <script src="./lib/vendor/ScrollTrigger.min.js" defer></script>
   <script src="./lib/vendor/lenis.min.js" defer></script>
-  <!-- 动态数据渲染：从JSON加载作品列表 -->
-  <script defer>
-  document.addEventListener('DOMContentLoaded', (async function() {
-    try {
-      const res = await fetch('./data/works.json');
-      const works = await res.json();
-      const grid = document.getElementById('works-grid');
-      if (!grid || !works.length) return;
-
-      // 按sortOrder排序
-      works.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
-
-      grid.innerHTML = works.map((work, idx) => {
-        const spanClass = work.span === 2 ? 'span-2' : '';
-
-        // 特殊处理：size-910x672 且 span-2 的卡片需要 grid-row: span 2
-        const extraStyle = work.ratio === 'size-910x672' && work.span === 2
-          ? ' style="grid-row: span 2;"' : '';
-        const wrapperExtraStyle = work.ratio === 'size-910x672' && work.span === 2
-          ? ' style="height: 100%;"' : '';
-
-        // 生成媒体标签（添加懒加载和尺寸声明）
-        let finalMediaTag;
-        if (work.coverType === 'video') {
-          finalMediaTag = `<video src="${work.cover}" muted playsinline preload="none" style="width:100%;height:100%;object-fit:cover;"></video>`;
-        } else if (work.cover) {
-          // 首屏前2张立即加载，其余懒加载
-          const loadingAttr = idx < 2 ? 'fetchpriority="high"' : 'loading="lazy"';
-          finalMediaTag = `<img src="${work.cover}" alt="${work.title}" ${loadingAttr} decoding="async">`;
-        } else {
-          finalMediaTag = `<div style="width:100%;height:100%;background:#D8D8D8;"></div>`;
-        }
-
-        return `
-          <a href="detail.html?id=${work.id}" class="project-card ${spanClass} g-fade-up" data-id="${work.id}"${extraStyle} style="text-decoration:none;color:inherit;">
-            <div class="project-img-wrapper ${work.ratio || 'size-small'}"${wrapperExtraStyle}>
-              ${finalMediaTag}
-            </div>
-            <div class="project-info">
-              <h3>${work.title}</h3>
-              <p>${work.time || ''}&nbsp;&nbsp;&nbsp;Type: ${work.type || ''}</p>
-            </div>
-          </a>`;
-      }).join('');
-
-      // 触发GSAP动画（等待main.js执行完毕后）
-      if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
-        // 重新注册ScrollTrigger（如果main.js还没执行）
-      }
-    } catch (e) {
-      console.warn('加载作品数据失败:', e);
-    }
-  }));
-  </script>
-  <script src="./main.js" defer></script>
+  <script src="./lib/work-home.js?v=2" defer></script>
+  <script src="./main.js?v=3" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 

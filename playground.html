@@ -1,12 +1,17 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+  <script src="./language.js"></script>
+  <script src="./site-settings.js?v=2"></script>
+  <link rel="stylesheet" href="./language.css">
+  <script src="./theme.js?v=3"></script>
+  <script src="./mobile-nav.js?v=2" defer></script>
   <link rel="icon" href="/logo/wjylogo.ico" type="image/x-icon">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sandbox - 王建宇作品集</title>
-  <link rel="stylesheet" href="./style.css" />
-  <link rel="stylesheet" href="./lib/ring-carousel/ring-carousel.css?v=2" />
+  <title>实验室 - 王建宇作品集</title>
+  <link rel="stylesheet" href="./style.css?v=12" />
+  <link rel="stylesheet" href="./lib/ring-carousel/ring-carousel.css?v=8" />
   <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
 </head>
 <body class="page-playground">
@@ -107,19 +112,20 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/MotionPathPlugin.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Draggable.min.js" defer></script>
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js" defer></script>
-  <script src="./lib/ring-carousel/ring-carousel.js?v=2" defer></script>
+  <script src="./lib/ring-carousel/ring-carousel.js?v=11" defer></script>
   <!-- 动态数据渲染：从JSON加载Sandbox创意作品 -->
   <script defer>
+  window.sandboxItems = window.portfolioData('sandbox').then(res => res.json());
   (async function() {
     try {
-      const res = await fetch('./data/sandbox.json');
-      const items = await res.json();
+      const items = await window.sandboxItems;
       const grid = document.getElementById('sandbox-grid');
       if (!grid || !items.length) return;
 
-      grid.innerHTML = items.map((item, idx) => {
+      grid.innerHTML = items.map((source, idx) => {
+        const item = window.safePortfolioData(source);
         const badgeNum = String(idx + 1).padStart(3, '0');
-        return `<div class="cw-item"><div class="cw-img-wrap" style="aspect-ratio:${item.aspectRatio || '221/166'}"><img src="${item.src}" alt="${item.alt}" loading="lazy"></div><span class="cw-badge" data-badge="${badgeNum}">${badgeNum}</span></div>`;
+        return `<div class="cw-item"><div class="cw-img-wrap" style="aspect-ratio:${item.aspectRatio || '221/166'}"><img src="${item.src}" alt="${window.portfolioLanguage.translate(item.alt)}" loading="lazy"></div><span class="cw-badge" data-badge="${badgeNum}">${badgeNum}</span></div>`;
       }).join('');
       // 角标动画在数据加载完成后触发
       if (typeof window.initBadgeAnimation === 'function') window.initBadgeAnimation();
@@ -128,8 +134,8 @@
     }
   })();
   </script>
-  <script src="./main.js"></script>
-  <script src="./playground.js"></script>
+  <script src="./main.js?v=2"></script>
+  <script src="./playground.js?v=10"></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

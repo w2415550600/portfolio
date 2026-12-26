@@ -4,8 +4,10 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   try {
-  // Fade-in page on load
-  gsap.from('body', { opacity: 0, duration: 0.5, ease: 'power2.out' });
+  // Fade-in page on load（work 页数字预加载期间由 preloader 接管入场，跳过）
+  if (!document.body.classList.contains('is-preloading')) {
+    gsap.from('body', { opacity: 0, duration: 0.5, ease: 'power2.out' });
+  }
   // Register ScrollTrigger
   gsap.registerPlugin(ScrollTrigger);
 
@@ -16,6 +18,12 @@ document.addEventListener("DOMContentLoaded", () => {
     smoothWheel: true,      // 鼠标滚轮平滑
     touchMultiplier: 2,     // 触摸灵敏度
   });
+
+  // 暴露给 preloader：数字预加载结束后解锁滚动
+  window.__lenis = lenis;
+  if (document.body.classList.contains('is-preloading')) {
+    lenis.stop();
+  }
 
   // 将 Lenis 与 GSAP ScrollTrigger 同步
   lenis.on('scroll', ScrollTrigger.update);
@@ -77,6 +85,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ========================================
+  // 1. 滚动入场动画统一入口（words-stagger / special-text / fade-up）
+  //    work 页存在全局数字预加载时（body.is-preloading）延迟初始化，
+  //    由 preloader 在数字到 100% 揭幕时调用，保证 hero 与全部封面同时浮现。
+  // ========================================
+  function initScrollEntrance() {
+
+  // ========================================
   // 0.5 Words Stagger — Spell UI 逐词错落入场动画
   //    模拟 Spell UI WordsStagger 组件效果：
   //    每个词/字从 blur(10px) + opacity:0 + y:10
@@ -86,54 +101,23 @@ document.addEventListener("DOMContentLoaded", () => {
   staggerEls.forEach(el => {
     const text = el.getAttribute('data-text') || el.textContent;
 
-    // 智能拆分：中文按单字拆分，英文按单词拆分，保留标点附着
-    const units = [];
-    let i = 0;
-    while (i < text.length) {
-      const ch = text[i];
-      // 中文字符（CJK 统一汉字范围）
-      if (/[\u4e00-\u9fff\u3400-\u4dbf]/.test(ch)) {
-        units.push(ch);
-        i++;
+    // 英文按空白分词，保留单词末尾的标点。中文继续逐字入场。
+    const units = document.documentElement.lang === 'en'
+      ? text.match(/\s+|\S+/g)
+      : text.match(/(?:[a-zA-Z0-9]+|.)[\u3000-\u303f\uff00-\uffef、。…—"'《》]*/gu);
+    el.replaceChildren();
+    const wordSpans = [];
+    for (const unit of units || []) {
+      if (/^\s+$/.test(unit)) {
+        el.append(document.createTextNode(unit));
+        continue;
       }
-      // 中文标点 — 附着到前一个单位
-      else if (/[\u3000-\u303f\uff00-\uffef，。、；：！？…—""''（）【】《》]/.test(ch)) {
-        if (units.length > 0) {
-          units[units.length - 1] += ch;
-        } else {
-          units.push(ch);
-        }
-        i++;
-      }
-      // 英文/数字 — 合并为一个单词
-      else if (/[a-zA-Z0-9]/.test(ch)) {
-        let word = '';
-        while (i < text.length && /[a-zA-Z0-9]/.test(text[i])) {
-          word += text[i];
-          i++;
-        }
-        units.push(word);
-      }
-      // 空格 — 跳过（词间距通过 margin 实现）
-      else if (/\s/.test(ch)) {
-        i++;
-      }
-      // 其他字符（如 · & 等）单独处理
-      else {
-        units.push(ch);
-        i++;
-      }
-    }
-
-    el.innerHTML = '';
-
-    const wordSpans = units.map((unit, idx) => {
       const span = document.createElement('span');
       span.className = 'stagger-word';
       span.textContent = unit;
       el.appendChild(span);
-      return span;
-    });
+      wordSpans.push(span);
+    }
 
     // Spell UI WordsStagger: hidden state — blur(10px), opacity: 0, y: 10
     gsap.set(wordSpans, {
@@ -192,37 +176,44 @@ document.addEventListener("DOMContentLoaded", () => {
     // 从 data-text 获取原始文本（避免 HTML 实体解码问题）
     const originalText = el.getAttribute('data-text') || el.textContent;
 
-    // 拆分为单个字符的 span
     const chars = [];
-    el.innerHTML = '';
+    el.replaceChildren();
+    const english = document.documentElement.lang === 'en';
 
-    for (let i = 0; i < originalText.length; i++) {
-      const ch = originalText[i];
-      const span = document.createElement('span');
-      span.className = 'special-char';
-      span.textContent = ch;
-      span.dataset.original = ch;
-      el.appendChild(span);
-      chars.push({
-        span: span,
-        original: ch,
-        isSpace: /\s/.test(ch)
-      });
+    function appendCharacters(target, text) {
+      for (const character of text) {
+        if (/\s/.test(character)) {
+          target.append(document.createTextNode(character));
+          continue;
+        }
+        const span = document.createElement('span');
+        span.className = 'special-char';
+        span.textContent = character;
+        span.dataset.original = character;
+        target.appendChild(span);
+        chars.push({ span, original: character });
+      }
+    }
+
+    if (english) {
+      for (const unit of originalText.match(/\s+|\S+/g) || []) {
+        if (/^\s/.test(unit)) {
+          el.append(document.createTextNode(unit));
+          continue;
+        }
+        const word = document.createElement('span');
+        word.className = 'special-word';
+        appendCharacters(word, unit);
+        el.appendChild(word);
+      }
+    } else {
+      appendCharacters(el, originalText);
     }
 
     // 初始状态：所有非空格字符显示为随机字符
     chars.forEach(c => {
-      if (!c.isSpace) {
-        c.span.textContent = getRandomChar(c.original);
-        if (useBlur) {
-          // 标题模式：随机字符 + 微弱模糊 + 低透明度
-          gsap.set(c.span, {
-            opacity: 0.4,
-            filter: 'blur(2px)'
-          });
-        }
-        // 正文模式（useBlur=false）：随机字符但保持完全不透明、无模糊
-      }
+      c.span.textContent = getRandomChar(c.original);
+      if (useBlur) gsap.set(c.span, { opacity: 0.4, filter: 'blur(2px)' });
     });
 
     // 滚动触发解码动画 — start 设为 'top 100%' 确保元素刚进入视口就触发
@@ -231,8 +222,6 @@ document.addEventListener("DOMContentLoaded", () => {
       start: 'top 100%',
       onEnter: () => {
         chars.forEach((c, idx) => {
-          if (c.isSpace) return;
-
           // 使用 setTimeout 实现逐字错开启动
           setTimeout(() => {
             let elapsed = 0;
@@ -280,7 +269,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // ========================================
   // 1. 滚动淡入动画
   // ========================================
-  const fadeUpElements = document.querySelectorAll('.g-fade-up');
+  // work 页预加载路径：作品卡片 (.project-card) 不走逐个滚动入场，
+  // 由 preloader 在揭幕时刻统一同步出场（全部封面同时浮现）
+  const skipCards = document.body.classList.contains('is-preloading');
+  const fadeUpElements = document.querySelectorAll(skipCards ? '.g-fade-up:not(.project-card)' : '.g-fade-up');
 
   // expose for transition sync
   window.fadeUpElementsGlobal = Array.from(fadeUpElements || []);
@@ -299,6 +291,15 @@ document.addEventListener("DOMContentLoaded", () => {
         ease: "power3.out"
       });
     });
+  }
+
+  } // end initScrollEntrance
+
+  if (document.body.classList.contains('is-preloading')) {
+    // work 页：入场动画延迟到数字 100% 揭幕时由 preloader 统一调用
+    window.__initWorkEntrance = initScrollEntrance;
+  } else {
+    try { initScrollEntrance(); } catch (e) { console.warn('[main.js] entrance init error:', e); }
   }
 
   // ========================================
