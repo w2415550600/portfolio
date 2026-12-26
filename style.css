@@ -291,11 +291,14 @@ a {
 
 .nav-links {
   display: flex;
+  align-items: center;
   gap: 40px;
 }
 
 .nav-links select,
-.nav-links a {
+.nav-links a,
+.nav-links .language-switch {
+  line-height: 1.4;
   font-size: 18px;
   font-weight: 600;
   cursor: pointer;
@@ -1142,7 +1145,7 @@ body.page-about .section-divider {
   }
 
   .nav-links a,
-  .nav-links .resume-btn {
+  .nav-links .language-switch {
     font-size: 12px;
     white-space: nowrap;
   }
@@ -1377,7 +1380,7 @@ body.page-about .section-divider {
   }
 
   .nav-links a,
-  .nav-links .resume-btn {
+  .nav-links .language-switch {
     font-size: 10px;
   }
 
@@ -1545,7 +1548,7 @@ body.is-preloading .footer {
     transition-delay: 0s;
   }
 
-  .mobile-menu a {
+  .mobile-menu :is(a, .language-switch) {
     font-size: clamp(32px, 9vw, 54px);
     font-weight: 500;
     line-height: 1.15;
@@ -1554,7 +1557,7 @@ body.is-preloading .footer {
     transition: opacity 300ms ease, transform 380ms cubic-bezier(.2,.8,.2,1);
   }
 
-  .mobile-menu-open .mobile-menu a {
+  .mobile-menu-open .mobile-menu :is(a, .language-switch) {
     opacity: 1;
     transform: translateY(0);
     transition-delay: var(--menu-item-delay);
@@ -1609,7 +1612,7 @@ body.is-preloading .footer {
 
 @media (prefers-reduced-motion: reduce) {
   .mobile-menu,
-  .mobile-menu a,
+  .mobile-menu :is(a, .language-switch),
   .mobile-menu-toggle span {
     transition: none;
   }

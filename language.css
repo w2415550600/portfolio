@@ -1,7 +1,8 @@
 .language-switch {
   appearance: none;
   border: 0;
-  padding: 4px 0;
+  padding: 0;
+  margin: 0;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -21,18 +22,4 @@
   background: #18191c;
   color: #fff;
   font: 500 14px system-ui, sans-serif;
-}
-.mobile-menu .language-switch {
-  font-size: 18px;
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 300ms ease, transform 380ms ease;
-}
-.mobile-menu-open .mobile-menu .language-switch {
-  opacity: 1;
-  transform: none;
-  transition-delay: var(--menu-item-delay);
-}
-@media (prefers-reduced-motion: reduce) {
-  .mobile-menu .language-switch { transition: none; }
 }

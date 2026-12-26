@@ -3,7 +3,8 @@
   const url = new URL(location.href);
   let saved;
   try { saved = localStorage.getItem(key); } catch {}
-  const language = [url.searchParams.get('lang'), saved].find(value => value === 'zh' || value === 'en') || 'zh';
+  const defaultLanguage = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
+  const language = [url.searchParams.get('lang'), saved].find(value => value === 'zh' || value === 'en') || defaultLanguage;
   document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
 
   const pairs = [
