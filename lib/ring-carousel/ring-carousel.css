@@ -16,7 +16,7 @@
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-family, system-ui, sans-serif);
 }
 .ring-carousel:active { cursor: grabbing; }
 .ring-carousel.detail-mode { cursor: default; }
