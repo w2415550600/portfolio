@@ -269,10 +269,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ========================================
   // 1. 滚动淡入动画
   // ========================================
-  // work 页预加载路径：作品卡片 (.project-card) 不走逐个滚动入场，
-  // 由 preloader 在揭幕时刻统一同步出场（全部封面同时浮现）
-  const skipCards = document.body.classList.contains('is-preloading');
-  const fadeUpElements = document.querySelectorAll(skipCards ? '.g-fade-up:not(.project-card)' : '.g-fade-up');
+  const fadeUpElements = document.querySelectorAll('.g-fade-up');
 
   // expose for transition sync
   window.fadeUpElementsGlobal = Array.from(fadeUpElements || []);
@@ -417,69 +414,31 @@ document.addEventListener("DOMContentLoaded", () => {
   // ========================================
   // 1.8 Footer 空间嵌套感视差滚动效果
   try {
-  //    黑色背景层 100vh 作为蒙版裁剪容器，1:1 正常滚动
-  //    文字层在"世界绝对位置"中几乎不动，仅向上移动320px到结束位置
-  //    背景像蒙版一样滑过文字，文字被overflow:hidden裁剪
-  //    形成强烈速度差：背景大步流星，文字像嵌在水泥里
-  //
-  //    数学原理：
-  //    背景滚动 100vh，文字在视口中只移 320px
-  //    → 文字相对footer需反向补偿 (100vh - 320px)
-  //    → 初始 y = -(100vh - 320)，结束时 y = 0（自然位置）
-  // ========================================
-  const footerEl = document.querySelector('.footer');
-  const footerContent = document.querySelector('.footer-content');
-
-  if (footerEl && footerContent) {
-    // 移动端跳过视差动画，桌面端保持原效果
-    const isMobile = window.innerWidth <= 768;
-    if (!isMobile) {
-      const footerStartY = -(window.innerHeight - 320);
-      gsap.fromTo(footerContent,
-        { y: footerStartY },
-        {
+    const footer = document.querySelector('.footer');
+    const content = footer?.querySelector('.footer-content');
+    footer?.querySelectorAll('.footer-link .text-inner').forEach(text => {
+      const hover = text.cloneNode(true);
+      hover.className = 'text-hover';
+      hover.setAttribute('aria-hidden', 'true');
+      text.after(hover);
+    });
+    if (content) {
+      gsap.matchMedia().add('(min-width: 769px) and (prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(content, {
+          y: () => -Math.max(0, Math.min(footer.offsetHeight, window.innerHeight) - 320)
+        }, {
           y: 0,
           ease: 'none',
           scrollTrigger: {
-            trigger: footerEl,
+            trigger: footer,
             start: 'top bottom',
-            end: 'top top',
+            end: () => footer.offsetHeight <= window.innerHeight ? 'bottom bottom' : 'top top',
             scrub: true,
-            invalidateOnRefresh: true,
+            invalidateOnRefresh: true
           }
-        }
-      );
+        });
+      });
     }
-  }
-
-  // ========================================
-  // 2. Footer 悬停动画
-  // ========================================
-  const footerLinks = document.querySelectorAll('.footer-link');
-
-  footerLinks.forEach(link => {
-    const innerText = link.querySelector('.text-inner');
-    if (!innerText) return;
-
-    // Create the hover text element
-    const hoverText = document.createElement('span');
-    hoverText.className = 'text-hover';
-    hoverText.innerHTML = innerText.innerHTML;
-    link.appendChild(hoverText);
-
-    // Initial state
-    gsap.set(innerText, { yPercent: 0 });
-    gsap.set(hoverText, { yPercent: 0 });
-
-    // Create animation timeline
-    const tl = gsap.timeline({ paused: true, defaults: { duration: 0.4, ease: "power3.inOut" } });
-    tl.to(innerText, { yPercent: -100 }, 0)
-      .to(hoverText, { yPercent: -100 }, 0);
-
-    link.addEventListener('mouseenter', () => tl.play());
-    link.addEventListener('mouseleave', () => tl.reverse());
-  });
-
   } catch (e) {
     console.warn('[main.js] Footer section error:', e);
   }

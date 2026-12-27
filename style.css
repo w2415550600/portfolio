@@ -463,6 +463,30 @@ body.page-about .section-divider {
   transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.project-img-wrapper.cover-wipe {
+  position: relative;
+}
+
+.cover-wipe .cover-mask {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--line);
+  pointer-events: none;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.cover-wipe .cover-mask.is-revealed {
+  clip-path: polygon(0 0, 100% 0, 100% -12%, 0 0);
+  transition: clip-path 560ms cubic-bezier(.76, 0, .18, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-wipe .cover-mask { display: none; }
+  .footer .footer-link span { transition: none; }
+}
+
 .project-card:hover .project-img-wrapper img {
   transform: scale(1.05);
 }
@@ -723,27 +747,17 @@ body.page-about .section-divider {
   gap: 24px;
 }
 
-/* ==================================
-   Footer — 空间嵌套感视差滚动效果
-   黑色背景层 100vh 作为蒙版裁剪容器
-   文字层嵌入内部，滚动时仅做80px微移形成强烈速度差
-   视觉效果：文字被黑色背景"带出来"，像嵌在水泥里
-   ================================== */
+/* Footer height follows its content, including after a language change. */
 .footer {
   background-color: var(--footer-bg);
   color: var(--text-inverse);
-  height: 100vh;
   position: relative;
-  overflow: hidden;  /* 蒙版裁剪：文字超出黑色区域不可见 */
+  overflow: hidden;
 }
 
-/* 内容层 — 视差滚动层，初始y偏移由GSAP控制 */
 .footer-content {
   position: relative;
-  will-change: transform;
   padding-top: 128px;
-  /* 顶部多留80px空间给文字层视差入场 */
-  padding-bottom: 32px;
 }
 
 .footer-top {
@@ -780,27 +794,42 @@ body.page-about .section-divider {
   /* 靠左侧固定 */
 }
 
-.footer-link {
-  position: relative;
-  display: inline-block;
-  color: var(--text-inverse);
-  border-bottom: 2px solid transparent;
-  padding-bottom: 10px;
-  overflow: hidden;
-  transition: color 0.3s ease;
-  margin-bottom: -1vw;
-  cursor: pointer;
+.footer-giant > div + div {
+  margin-top: 0.08em;
 }
 
-.footer-link .text-inner {
-  display: inline-block;
+.footer-link {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  color: var(--text-inverse);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.footer-link .text-inner,
+.footer-link .text-hover {
+  display: block;
+  transition: transform 400ms cubic-bezier(.76, 0, .24, 1);
 }
 
 .footer-link .text-hover {
   position: absolute;
-  top: 100%;
-  left: 0;
+  inset: 0;
   color: var(--about-bg);
+  transform: translateY(105%);
+  visibility: hidden;
+  transition: transform 400ms cubic-bezier(.76, 0, .24, 1), visibility 0s 400ms;
+}
+
+.footer-link:is(:hover, :focus-visible) .text-inner {
+  transform: translateY(-105%);
+}
+
+.footer-link:is(:hover, :focus-visible) .text-hover {
+  transform: translateY(0);
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 /* Responsive */
@@ -1248,7 +1277,6 @@ body.page-about .section-divider {
 
   .footer-content {
     padding-top: 48px;
-    padding-bottom: 24px;
   }
 
   .footer-giant {
