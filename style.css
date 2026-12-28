@@ -1710,3 +1710,50 @@ body.is-preloading .footer {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Work → detail */
+.leaving-work .project-card:not(.selected-work),
+.leaving-work .selected-work .project-info {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.leaving-work .selected-work .cover-mask { display: none; }
+.leaving-work .selected-work .cover-wipe { opacity: 1; }
+.leaving-work .selected-work img { transform: none; }
+
+.detail-img-wrapper.progressive-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--surface-muted);
+}
+.progressive-frame.in-flight { overflow: visible; }
+.progressive-frame > [data-src],
+.progressive-frame > .detail-tint,
+.progressive-frame > .moving-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.progressive-frame > .moving-cover {
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 3;
+}
+.progressive-frame > [data-src] {
+  opacity: 0;
+  transition: opacity 320ms ease-out;
+}
+.progressive-frame:not(:first-child) > [data-src] {
+  opacity: 1;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 500ms cubic-bezier(.76, 0, .18, 1);
+}
+.progressive-frame.media-ready.in-view > [data-src],
+.progressive-frame.media-error > [data-src] {
+  opacity: 1;
+  clip-path: inset(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-detail .progressive-frame > [data-src] { transition: none; }
+}

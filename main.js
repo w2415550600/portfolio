@@ -5,7 +5,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   try {
   // Fade-in page on load（work 页数字预加载期间由 preloader 接管入场，跳过）
-  if (!document.body.classList.contains('is-preloading')) {
+  if (!document.body.matches('.is-preloading, .page-detail') && !history.state?.workReturn) {
     gsap.from('body', { opacity: 0, duration: 0.5, ease: 'power2.out' });
   }
   // Register ScrollTrigger
@@ -389,27 +389,6 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   }
-
-  // ========================================
-  // 1.5 作品卡片点击 → 淡出 → 跳转详情页
-  // ========================================
-  const projectCards = document.querySelectorAll('.project-card');
-  projectCards.forEach(card => {
-    card.addEventListener('click', (e) => {
-      e.preventDefault();
-      const href = card.getAttribute('href');
-      gsap.to('body', {
-        opacity: 0,
-        duration: 0.5,
-        ease: 'power2.in',
-        onComplete: () => {
-          if (href) {
-            window.location.href = href;
-          }
-        }
-      });
-    });
-  });
 
   // ========================================
   // 1.8 Footer 空间嵌套感视差滚动效果

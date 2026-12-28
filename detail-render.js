@@ -22,7 +22,7 @@ document.addEventListener('blur', event => {
   if (!event.target.matches?.(':hover')) hideVideoControls(event);
 }, true);
 
-window.renderWork = (source, translate = value => value) => {
+window.renderWork = (source, translate = value => value, progressive = false) => {
   const work = window.safePortfolioData(source);
   const detail = work.detail || {};
   const content = detail.content || [];
@@ -52,6 +52,7 @@ window.renderWork = (source, translate = value => value) => {
       </div>
     </section>`;
 
+  const src = progressive ? 'data-src' : 'src';
   // Work Detail Content
   if (content.length > 0) {
     html += '<section class="work-detail">';
@@ -59,12 +60,12 @@ window.renderWork = (source, translate = value => value) => {
       if (item.type === 'video') {
         html += `
           <div class="detail-img-wrapper">
-            <video class="detail-video" src="${item.src}" tabindex="0" ${hasMouse.matches ? '' : 'controls'} playsinline></video>
+            <video class="detail-video" ${src}="${item.src}" tabindex="0" ${hasMouse.matches ? '' : 'controls'} playsinline></video>
           </div>`;
       } else {
         html += `
           <div class="detail-img-wrapper">
-            <img src="${item.src}" alt="${translate(work.title || '')}">
+            <img ${src}="${item.src}" alt="${translate(work.title || '')}">
           </div>`;
       }
     });
@@ -76,8 +77,8 @@ window.renderWork = (source, translate = value => value) => {
         <section class="work-detail">
           <div class="detail-img-wrapper">
             ${work.coverType === 'video'
-              ? `<video src="${work.cover}" muted playsinline style="width:100%;"></video>`
-              : `<img src="${work.cover}" alt="${translate(work.title || '')}">`}
+              ? `<video class="detail-video" ${src}="${work.cover}" muted playsinline style="width:100%;"></video>`
+              : `<img ${src}="${work.cover}" alt="${translate(work.title || '')}">`}
           </div>
         </section>`;
     }

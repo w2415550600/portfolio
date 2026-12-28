@@ -4,7 +4,7 @@
 <head>
   <script src="./language.js?v=2"></script>
   <script src="./site-settings.js?v=2"></script>
-  <script src="./detail-render.js?v=2"></script>
+  <script src="./detail-render.js?v=3"></script>
   <link rel="stylesheet" href="./language.css?v=2">
   <script src="./theme.js?v=3"></script>
   <script src="./mobile-nav.js?v=2" defer></script>
@@ -12,15 +12,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Work Detail - Jianyu Wang</title>
-  <link rel="stylesheet" href="./style.css?v=20">
+  <link rel="stylesheet" href="./style.css?v=21">
   <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
   <style>
     /* 详情页加载状态 */
     .detail-loading {
-      text-align: center;
-      padding: 120px 0;
-      color: var(--text-gray);
-      font-size: 16px;
+      min-height: 85vh;
     }
     .detail-not-found {
       text-align: center;
@@ -66,7 +63,7 @@
     </div>
 
     <div id="detail-content">
-      <div class="detail-loading">加载中...</div>
+      <div class="detail-loading" role="status" aria-label="加载中"></div>
     </div>
   </main>
 
@@ -102,61 +99,11 @@
     </div>
   </footer>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js" defer></script>
-  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js" defer></script>
-  <script defer>
-  (async function() {
-    // 从URL获取作品ID：detail.html?id=xxx
-    const params = new URLSearchParams(window.location.search);
-    const workId = params.get('id');
-    const { translate } = window.portfolioLanguage;
-
-    if (!workId) {
-      document.getElementById('detail-content').innerHTML =
-        `<div class="detail-not-found">${translate('未指定作品ID，')}<a href="work.html">${translate('返回作品列表')}</a></div>`;
-      return;
-    }
-
-    try {
-      const res = await window.portfolioData('works');
-      const works = await res.json();
-      const work = works.find(w => w.id === workId);
-
-      if (!work) {
-        document.getElementById('detail-content').innerHTML =
-          `<div class="detail-not-found">${translate('作品不存在，')}<a href="work.html">${translate('返回作品列表')}</a></div>`;
-        return;
-      }
-
-      // 更新页面标题
-      document.title = translate(work.title || 'Work Detail') + ' - Jianyu Wang';
-
-      document.getElementById('detail-content').innerHTML = window.renderWork(work, translate);
-
-      // 触发GSAP动画
-      if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
-        gsap.registerPlugin(ScrollTrigger);
-        // 基础信息区动画
-        gsap.from('.basic-info-content', {
-          y: 40, opacity: 0, duration: 0.8, ease: 'power2.out'
-        });
-        // 详情图片动画
-        gsap.utils.toArray('.detail-img-wrapper').forEach((el, i) => {
-          gsap.from(el, {
-            y: 60, opacity: 0, duration: 0.8, delay: i * 0.15, ease: 'power2.out',
-            scrollTrigger: { trigger: el, start: 'top 85%' }
-          });
-        });
-      }
-    } catch (e) {
-      console.error('加载作品详情失败:', e);
-      document.getElementById('detail-content').innerHTML =
-        `<div class="detail-not-found">${translate('加载失败，')}<a href="work.html">${translate('返回作品列表')}</a></div>`;
-    }
-  })();
-  </script>
-  <script src="./main.js?v=4"></script>
+  <script src="./lib/vendor/gsap.min.js" defer></script>
+  <script src="./lib/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="./lib/vendor/lenis.min.js" defer></script>
+  <script src="./lib/detail-motion.js?v=1" defer></script>
+  <script src="./main.js?v=5"></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 
